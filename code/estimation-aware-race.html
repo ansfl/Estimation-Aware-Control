@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estimation-Aware Race | Interactive GNC Demonstrator</title>
+<meta name="description" content="Compare nominal and covariance-aware incremental feedback in a continuous, browser-based quadrotor tracking demonstration.">
+<style>
+:root{color-scheme:light;--ink:#172a38;--muted:#60717e;--line:#dce4e8;--paper:#f4f7f8;--white:#fff;--nom:#cc661a;--ea:#00ff1a;--accent:#007d6c;--navy:#101e2b;--green:#107e71}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink)}main{max-width:1390px;margin:auto;padding:36px 36px 28px}.header{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:24px}.eyebrow{font-size:12px;letter-spacing:.13em;text-transform:uppercase;font-weight:700;color:var(--accent);margin-bottom:8px}.header h1{font-size:clamp(29px,4vw,47px);line-height:1.04;letter-spacing:-.043em;font-weight:740;margin:0 0 10px}.header p{margin:0;color:var(--muted);font-size:15px}.project{font-size:13px;font-weight:650;color:var(--accent);text-decoration:none;padding:9px 0;white-space:nowrap}.project:hover{text-decoration:underline}.layout{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(295px,1fr);gap:18px;align-items:stretch}.scene{position:relative;background:#f7fafb;color:#213744;border:1px solid #d5e0e5;border-radius:17px;min-height:510px;overflow:hidden;isolation:isolate;box-shadow:0 6px 22px #192e4310}.viewport{position:absolute;inset:0;width:100%;height:100%;display:block}.scene-top{position:absolute;top:23px;left:25px;right:25px;display:flex;justify-content:space-between;align-items:start;gap:16px;pointer-events:none}.scene-title{font-size:14px;font-weight:700;letter-spacing:.02em}.scene-sub{font-size:12px;color:#60717e;margin-top:3px}.live{font-size:12px;font-weight:650;color:#126b5c;display:flex;align-items:center;gap:8px;background:#e8f4ef;border:1px solid #cce4da;border-radius:999px;padding:5px 10px;white-space:nowrap}.live i{display:block;width:7px;height:7px;background:#15916f;border-radius:50%;box-shadow:none}.scene-bottom{position:absolute;bottom:20px;left:25px;right:25px;display:flex;justify-content:space-between;align-items:center;gap:11px;flex-wrap:wrap;pointer-events:none}.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:#4a606a;align-items:center}.key{display:inline-flex;gap:7px;align-items:center;white-space:nowrap}.key i{width:19px;height:3px;background:var(--c);border-radius:8px}.key .dash{background:repeating-linear-gradient(90deg,#6c7d86 0 5px,transparent 5px 9px)}.time{font-size:12px;color:#60717e;white-space:nowrap;font-variant-numeric:tabular-nums}.panel{background:var(--white);border:1px solid var(--line);border-radius:17px;padding:23px;box-shadow:0 3px 15px #172a3806;display:flex;flex-direction:column;gap:17px}.panel h2{margin:0;font-size:19px;letter-spacing:-.03em}.panel .intro{color:var(--muted);margin:2px 0 0;font-size:13px;line-height:1.45}.controls{display:grid;gap:18px}.control label{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;font-weight:650}.val{font-size:25px;letter-spacing:-.045em;line-height:1.1;color:var(--accent);font-variant-numeric:tabular-nums}input[type=range]{display:block;width:100%;height:24px;margin:9px 0 1px;appearance:none;-webkit-appearance:none;background:transparent;cursor:pointer;accent-color:var(--accent);--progress:0%}input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:99px;background:linear-gradient(to right,var(--accent) 0%,var(--accent) var(--progress),#dce4e8 var(--progress),#dce4e8 100%)}input[type=range]::-moz-range-track{height:5px;background:#dce4e8;border-radius:99px}input[type=range]::-moz-range-progress{height:5px;background:var(--accent);border-radius:99px}input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:19px;height:19px;margin-top:-7px;border-radius:50%;background:#fff;border:5px solid var(--accent);box-shadow:0 1px 5px #152b3c30}input[type=range]::-moz-range-thumb{width:12px;height:12px;border:5px solid var(--accent);border-radius:50%;background:#fff}input:focus-visible{outline:2px solid #09695e;outline-offset:3px;border-radius:5px}.ends{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}.rule{height:1px;background:var(--line);flex:none}.results-title{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.micro{font-size:12px;color:var(--muted)}.numbers{display:grid;grid-template-columns:1fr 1fr;gap:10px}.metric{border:1px solid var(--line);background:#fafcfd;border-radius:10px;padding:11px 12px}.metric-label{font-size:12px;font-weight:630;display:flex;gap:6px;align-items:center;white-space:nowrap}.metric-label i{width:8px;height:8px;border-radius:50%;background:var(--c);display:inline-block}.metric-value{font-size:clamp(22px,2.4vw,32px);font-weight:730;letter-spacing:-.04em;line-height:1.3;font-variant-numeric:tabular-nums;margin:4px 0 0}.metric-value small{font-size:13px;font-weight:550;letter-spacing:0;color:var(--muted)}.delta{font-size:13px;color:var(--muted);min-height:20px;margin-top:8px;font-variant-numeric:tabular-nums}.trace{flex:1;min-height:97px;position:relative}.trace canvas{height:100px;width:100%;display:block}.trace .micro{margin-top:4px}.explain{margin-top:18px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px}.note{border:1px solid var(--line);border-radius:13px;background:#fff;padding:19px 21px}.note h3{margin:0 0 7px;font-size:14px}.note p{margin:0;color:var(--muted);font-size:13px;line-height:1.6}.equation{display:block;margin:11px 0 9px;font:italic 16px/1.5 Georgia,serif;color:#28434c;overflow-wrap:anywhere}.source{font-size:12px;color:var(--muted);margin-top:18px;text-align:center}.source a{color:var(--accent)}.screen-reader{position:absolute;clip:rect(0,0,0,0);height:1px;width:1px;overflow:hidden;white-space:nowrap}
+@media(max-width:900px){main{padding:24px 20px}.layout{grid-template-columns:1fr}.scene{min-height:460px}.panel{gap:16px}.controls{grid-template-columns:1fr 1fr;gap:24px}.explain{grid-template-columns:1fr}.header{align-items:flex-start}.trace canvas{height:100px}.metric-value{font-size:32px}}
+@media(max-width:520px){main{padding:20px 12px}.header{display:block;margin-bottom:18px}.project{display:inline-block;margin-top:6px}.scene{min-height:355px;border-radius:12px}.scene-top{top:14px;left:14px;right:14px}.scene-bottom{bottom:13px;left:14px;right:14px;gap:6px}.scene-sub{font-size:11px}.legend{gap:8px;font-size:11px}.time{font-size:11px}.panel{padding:18px 15px;border-radius:12px}.controls{grid-template-columns:1fr;gap:18px}.note{padding:16px}.eyebrow{font-size:11px}.header h1{font-size:34px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+/* Three horizontal controls, full-width viewport, and a distinct analysis strip. */
+.layout{display:flex;flex-direction:column;gap:14px}
+main{padding-top:25px;padding-bottom:24px}
+.header{margin-bottom:18px}
+.header h1{font-size:clamp(29px,3.8vw,42px)}
+.experiment{padding:16px 21px 13px;margin:0 0 14px;gap:12px}
+.control-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.control-heading .intro{margin:0;text-align:right}
+.controls{grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}
+.val{font-size:21px;white-space:nowrap}
+.scene{height:clamp(430px,51vh,550px);min-height:0}
+.analysis{display:grid;grid-template-columns:minmax(285px,.95fr) minmax(0,1.65fr);align-items:stretch;gap:24px;padding:17px 21px}
+.analysis-metrics{min-width:0}
+.analysis .trace{border-left:1px solid var(--line);padding-left:22px;display:flex;flex-direction:column;justify-content:center;min-height:100px}
+.analysis .trace canvas{height:113px}
+.metric-value{font-size:29px}
+@media(max-width:900px){.controls{gap:16px}.control-heading{display:block}.control-heading .intro{text-align:left;margin-top:3px}.analysis{grid-template-columns:minmax(270px,.9fr) minmax(0,1.1fr);gap:17px}.scene{height:clamp(385px,49vh,490px)}.val{font-size:20px}}
+@media(max-width:700px){.controls{grid-template-columns:1fr;gap:13px}.control-heading h2{font-size:17px}.analysis{grid-template-columns:1fr;gap:14px}.analysis .trace{border-left:0;border-top:1px solid var(--line);padding-left:0;padding-top:12px}.scene{height:390px}.experiment{padding:14px 15px}.analysis{padding:15px}.val{font-size:21px}}
+@media(max-width:520px){.scene{height:350px}.header p{font-size:14px}}
+
+.graph-panel{padding:18px 22px 14px;gap:12px}
+.graph-header{display:flex;justify-content:space-between;align-items:center;gap:14px}
+.graph-header .intro{margin:2px 0 0}
+.graph-legend{display:flex;align-items:center;gap:20px;font-size:13px;font-weight:650;color:#425761;white-space:nowrap}
+.graph-legend i{width:24px;height:4px}
+.green-key{box-shadow:0 0 0 .65px #147a35}
+.graph-panel canvas{display:block;width:100%;height:160px}
+@media(max-width:700px){.graph-panel{padding:15px 13px 10px}.graph-header{display:block}.graph-legend{margin-top:8px;gap:15px}.graph-panel canvas{height:150px}.graph-panel .intro{font-size:12px}}
+</style>
+</head>
+<body>
+<main>
+<header class="header">
+<div><div class="eyebrow">Interactive GNC experiment</div><h1>Estimation-Aware Race</h1><p>Explore how covariance-aware feedback changes trajectory tracking under common disturbances.</p></div>
+<a class="project" href="https://github.com/ANSFL/Estimation-Aware-Control" target="_blank" rel="noopener">Research repository ↗</a>
+</header>
+<section class="experiment panel" aria-label="Experiment controls">
+<div class="control-heading"><h2>Experiment controls</h2><p class="intro">Adjust the parameters during flight. Neither vehicle is reset.</p></div>
+<div class="controls">
+<div class="control"><label for="aw">Estimation awareness <output id="aw-value" class="val" for="aw">1.00</output></label><input id="aw" aria-label="Estimation awareness" type="range" min="0" max="1" value="1" step="0.01"><div class="ends"><span>0 · Nominal</span><span>1 · Full EA</span></div></div>
+<div class="control"><label for="dist">Disturbance intensity <output id="dist-value" class="val" for="dist">40%</output></label><input id="dist" aria-label="Disturbance intensity" type="range" min="0" max="0.5" value="0.4" step="0.01"><div class="ends"><span>0%</span><span>50% cap</span></div></div>
+<div class="control"><label for="speed">Reference velocity <output id="speed-value" class="val" for="speed">4.0 m/s</output></label><input id="speed" aria-label="Reference velocity" type="range" min="1" max="13" value="4.0" step="0.1"><div class="ends"><span>1 m/s</span><span>13 m/s</span></div></div>
+</div>
+</section>
+<section class="layout" aria-label="Continuous quadrotor simulation">
+<div class="scene">
+<canvas id="scene" class="viewport" role="img" aria-label="Continuously animated three-dimensional trajectory tracking, with a brown nominal quadrotor and a bright green estimation-aware quadrotor."></canvas>
+<div class="scene-top"><div><div class="scene-title">3D trajectory tracking</div><div class="scene-sub">Periodic tilted lemniscate · <span id="actual-speed">4.0 m/s</span> reference speed</div></div><div class="live" id="live"><i></i><span>Running</span></div></div>
+<div class="scene-bottom"><div class="legend"><span class="key"><i class="dash"></i>Reference</span><span class="key"><i style="--c:#cc661a"></i>Nominal INDI</span><span class="key"><i class="green-key" style="--c:#00ff1a"></i>Estimation-aware</span></div><span class="time" id="time">Lap 1 · 00:00</span></div>
+</div>
+<section class="panel graph-panel" aria-label="Rolling position tracking error graph">
+<div class="graph-header"><div><h2>Position tracking error</h2><p class="intro">Rolling 5 s RMSE [m]</p></div><div class="graph-legend"><span class="key"><i style="--c:#cc661a"></i>Nominal INDI</span><span class="key"><i class="green-key" style="--c:#00ff1a"></i>EA-INDI</span></div></div>
+<canvas id="trace" role="img" aria-label="Rolling five-second position tracking RMSE in metres for both controllers, displayed over the last twenty seconds."></canvas>
+</section>
+<section class="panel graph-panel" aria-label="Rolling control effort graph">
+<div class="graph-header"><div><h2>Control effort</h2><p class="intro">Rolling 5 s RMS of commanded acceleration magnitude [m/s²]</p></div><div class="graph-legend"><span class="key"><i style="--c:#cc661a"></i>Nominal INDI</span><span class="key"><i class="green-key" style="--c:#00ff1a"></i>EA-INDI</span></div></div>
+<canvas id="effort" role="img" aria-label="Rolling five-second RMS commanded acceleration magnitude for both controllers, displayed over the last twenty seconds."></canvas>
+</section>
+</section>
+<section class="explain" aria-label="Model and interpretation">
+<div class="note"><h3>How awareness enters feedback</h3><span class="equation">Δu<sub>EA</sub> = κ[ν − (I + α(C − I)) â], &nbsp; C = D<sup>−1/2</sup>PD<sup>−1/2</sup></span><p>P is the posterior estimation error covariance and D = diag(P). At α = 0, both vehicles use nominal incremental acceleration feedback. At α = 1, the EA vehicle applies the full posterior correlation operator. The capped disturbance slider scales a shared 3D gust. Maneuver-dependent correlated acceleration-measurement uncertainty increases with flight speed, even when the external disturbance is zero. Both controllers receive the same noise realization and posterior covariance model.</p></div>
+<div class="note"><h3>Scope of this demonstration</h3><p>This standalone prototype integrates a reduced-order 3D translational model with bounded actuation, actuator lag, quadratic aerodynamic drag and a Kalman acceleration estimator. The 64.8 m reference loop and the acceleration/drag parameters use a consistent spatial-similarity calibration (≈1.91× the earlier scenario). The displayed velocity is the actual simulated reference speed. The commanded acceleration magnitude is a proxy for control use, not physical energy. High-speed curvature demand and drag may exceed control authority. The rendered attitude is illustrative, with rate-limited yaw tracking the reference heading. It is not the MATLAB implementation or a reproduction of publication results. The awareness slider is an ablation control, not an additional tuning requirement. Performance is computed live and EA is not guaranteed to outperform nominal feedback.</p></div>
+</section>
+<p class="source">Browser-only · No external dependencies · <a href="https://github.com/ANSFL/Estimation-Aware-Control" target="_blank" rel="noopener">Estimation-Aware Control project</a></p>
+</main>
+<script id="simulation-core">
+"use strict";
+/* Replace this model with a validated port of the MATLAB dynamics/estimator/controller.
+   Rendering consumes the clock, vehicle positions, velocity, illustrative attitude and trails; the reference is supplied by reference(distance, speed).
+   All distances are metres; accelerations are m/s². Discrete controller updates at 50 Hz.
+   Identical reference, gust and measurement noise are passed to both independent vehicles.
+   C is the normalized posterior covariance of the illustrative acceleration estimator. */
+const DT=.02, SCALE=13/6.8, DEFAULT_SPEED=4, SPEED_MIN=1, SPEED_MAX=13, MAX_DISTURBANCE=.5, RMSE_N=250, TRAIL_N=166, DRAG=.045/SCALE, QACC=.012*SCALE*SCALE, GRAPH_SECONDS=20;
+const add=(a,b)=>a.map((v,i)=>v+b[i]), sub=(a,b)=>a.map((v,i)=>v-b[i]), mul=(a,k)=>a.map(v=>v*k);
+const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0), norm=a=>Math.hypot(...a), clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const matvec=(M,v)=>M.map(row=>dot(row,v));
+// Small full-matrix Kalman update for a changing, coupled 3-D error covariance.
+const eye=()=>[[1,0,0],[0,1,0],[0,0,1]],outer=(v,w)=>v.map(x=>w.map(y=>x*y));
+const madd=(A,B)=>A.map((row,i)=>row.map((x,j)=>x+B[i][j]));
+const mscale=(A,k)=>A.map(row=>row.map(x=>x*k));
+const mmul=(A,B)=>A.map(row=>B[0].map((_,j)=>row.reduce((z,x,k)=>z+x*B[k][j],0)));
+const transpose=A=>A[0].map((_,i)=>A.map(row=>row[i]));
+const unit=v=>mul(v,1/Math.max(1e-8,norm(v)));
+function invert3(A){
+ const aug=A.map((row,i)=>[...row,...eye()[i]]);
+ for(let i=0;i<3;i++){let p=i;for(let j=i+1;j<3;j++)if(Math.abs(aug[j][i])>Math.abs(aug[p][i]))p=j;
+  [aug[p],aug[i]]=[aug[i],aug[p]];const q=aug[i][i];aug[i]=aug[i].map(x=>x/q);
+  for(let j=0;j<3;j++)if(j!==i){const f=aug[j][i];aug[j]=aug[j].map((x,k)=>x-f*aug[i][k]);}
+ }
+ return aug.map(row=>row.slice(3));
+}
+// Geometric path and analytic derivatives with respect to the phase q.
+function pathGeometry(q){
+ const sin=Math.sin(q),cos=Math.cos(q),s2=Math.sin(2*q),c2=Math.cos(2*q);
+ return {p:mul([5.8*sin,2.5*s2,4.75+.8*c2+.35*sin],SCALE),d1:mul([5.8*cos,5*c2,-1.6*s2+.35*cos],SCALE),d2:mul([-5.8*sin,-10*s2,-3.2*c2-.35*sin],SCALE)};
+}
+// Dense arc-length lookup table: advance distance, not time or phase. 
+// All controls act continuously without a reference-position jump.
+const ARC_N=4096, DQ=2*Math.PI/ARC_N, arcTable=new Float64Array(ARC_N+1);
+for(let i=1;i<=ARC_N;i++){arcTable[i]=arcTable[i-1]+DQ*(norm(pathGeometry((i-1)*DQ).d1)+norm(pathGeometry(i*DQ).d1))/2;}
+const LAP_LENGTH=arcTable[ARC_N], PERIOD=LAP_LENGTH/DEFAULT_SPEED;
+function phaseAtDistance(distance){
+ const d=((distance%LAP_LENGTH)+LAP_LENGTH)%LAP_LENGTH;
+ let lo=0,hi=ARC_N;
+ while(hi-lo>1){let mid=(lo+hi)>>1;if(arcTable[mid]<=d)lo=mid;else hi=mid;}
+ return DQ*(lo+(d-arcTable[lo])/(arcTable[hi]-arcTable[lo]));
+}
+function reference(distance,speed=DEFAULT_SPEED,speedDot=0){
+ const g=pathGeometry(phaseAtDistance(distance)), n=norm(g.d1),tan=mul(g.d1,1/n);
+ // a = tangential acceleration + speed² × geometric curvature vector.
+ return {p:g.p,v:mul(tan,speed),a:add(mul(tan,speedDot),mul(sub(g.d2,mul(tan,dot(tan,g.d2))),speed*speed/(n*n)))};
+}
+function gaussian(seed=41352){
+ let n=seed>>>0;
+ const uniform=()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return (n+.5)/4294967296;};
+ return ()=>Math.sqrt(-2*Math.log(uniform()))*Math.cos(2*Math.PI*uniform());
+}
+function newVehicle(distance){const r=reference(distance);return {p:r.p.slice(),v:r.v.slice(),motor:[0,0,0],u:[0,0,0],est:[0,0,0],trail:[],trailDistance:[],yaw:Math.atan2(r.v[1],r.v[0]),yawRate:0};}
+function createSimulation(start=-PERIOD){
+ const rng=gaussian(), nominal=newVehicle(-LAP_LENGTH), ea=newVehicle(-LAP_LENGTH);
+ let t=start, distance=-LAP_LENGTH,speed=DEFAULT_SPEED,pc=mscale(eye(),.1*SCALE*SCALE),aSmooth=1,bSmooth=.4,sample=0;
+ let currentRef=reference(distance,speed);
+ const errHist=[], effortHist=[], traceHist=[];
+ function step(alpha,beta,speedCommand=DEFAULT_SPEED){
+  // Slew user changes over a fraction of a second; never alter vehicle states directly.
+  aSmooth+=(alpha-aSmooth)*(1-Math.exp(-DT/.16)); bSmooth+=(clamp(beta,0,MAX_DISTURBANCE)-bSmooth)*(1-Math.exp(-DT/.16));
+  // Reference speed transitions with a bounded tangential acceleration.
+  const speedDot=clamp((clamp(speedCommand,SPEED_MIN,SPEED_MAX)-speed)/.7,-4*SCALE,4*SCALE);
+  const nextSpeed=clamp(speed+DT*speedDot,SPEED_MIN,SPEED_MAX);
+  const b=bSmooth,r=reference(distance,speed,speedDot);
+  const gust=SCALE*b*(5.5*Math.sin(3.2*t)+3.025*Math.sin(5.28*t+.8)), disturbance=[gust,gust,gust];
+  // Zero external gust is not zero estimation uncertainty. In aggressive flight,
+  // coupled acceleration-measurement errors grow along a combined flow/turn direction.
+  // This is an illustrative, common maneuver-dependent noise model, not measured IMU data.
+  const agility=clamp((speed/SCALE-2)/(6.8-2),0,1);
+  const maneuverDir=unit(add(unit(r.a),unit(r.v))),gustDir=unit([1,1,1]);
+  const base=SCALE*(.10+.13*b+.08*agility);
+  const gustSigma=SCALE*Math.sqrt(Math.max(0,(.10+.55*b)**2-(.10+.13*b)**2));
+  const maneuverSigma=SCALE*.30*agility;
+  // R is positive definite, composed of independent isotropic and rank-one noise modes.
+  const R=madd(madd(mscale(eye(),base*base),mscale(outer(gustDir,gustDir),gustSigma*gustSigma)),mscale(outer(maneuverDir,maneuverDir),maneuverSigma*maneuverSigma));
+  const pred=madd(pc,mscale(eye(),QACC));
+  const gain=mmul(pred,invert3(madd(pred,R)));
+  const IminusK=madd(eye(),mscale(gain,-1));
+  // Joseph covariance update preserves symmetry and positive semidefiniteness.
+  pc=madd(mmul(mmul(IminusK,pred),transpose(IminusK)),mmul(mmul(gain,R),transpose(gain)));
+  const C=pc.map((row,i)=>row.map((x,j)=>x/Math.sqrt(pc[i][i]*pc[j][j])));
+  const noise=add(add(mul([rng(),rng(),rng()],base),mul(gustDir,gustSigma*rng())),mul(maneuverDir,maneuverSigma*rng()));
+  function propagate(v,aw){
+   // Both vehicles encounter the same gust and the same quadratic drag law.
+   const drag=mul(v.v,-DRAG*norm(v.v));
+   const accel=add(add(v.motor,disturbance),drag);
+   const innovation=sub(add(accel,noise),v.est);
+   v.est=add(v.est,matvec(gain,innovation));
+   const nu=add(r.a,add(mul(sub(r.p,v.p),3.2),mul(sub(r.v,v.v),3.6)));
+   const effective=add(v.est,mul(sub(matvec(C,v.est),v.est),aw));
+   // Relaxed incremental feedback. Same fixed baseline gain for both vehicles.
+   v.u=add(v.u,mul(sub(nu,effective),.10)).map(x=>clamp(x,-12*SCALE,12*SCALE));
+   v.motor=add(v.motor,mul(sub(v.u,v.motor),1-Math.exp(-DT/.09)));
+   v.v=add(v.v,mul(add(add(v.motor,disturbance),drag),DT));
+   v.p=add(v.p,mul(v.v,DT));
+   // Yaw strictly tracks the common reference tangent, not noisy instantaneous velocity.
+   // This is a display-only, acceleration- and rate-limited yaw servo.
+   const heading=Math.atan2(r.v[1],r.v[0]),error=Math.atan2(Math.sin(heading-v.yaw),Math.cos(heading-v.yaw));
+   const rateTarget=clamp(error/.72,-Math.PI/4,Math.PI/4);
+   v.yawRate+=clamp(rateTarget-v.yawRate,-Math.PI/2*DT,Math.PI/2*DT);
+   v.yaw+=v.yawRate*DT;
+   v.yaw=Math.atan2(Math.sin(v.yaw),Math.cos(v.yaw));
+   // One-third of the previous distance and sample cap, at 25 samples/s.
+   if(sample%2===0){v.trail.push(v.p.slice());v.trailDistance.push(distance);while(v.trail.length>TRAIL_N||v.trailDistance[0]<distance-LAP_LENGTH/3){v.trail.shift();v.trailDistance.shift();}}
+  }
+  propagate(nominal,0);propagate(ea,aSmooth);
+  t+=DT;sample++;distance+=DT*(speed+nextSpeed)*.5;speed=nextSpeed;currentRef=reference(distance,speed);
+  const target=currentRef.p, errors=[norm(sub(nominal.p,target)),norm(sub(ea.p,target))];
+  errHist.push(errors);if(errHist.length>RMSE_N)errHist.shift();
+  const effort=[norm(nominal.u),norm(ea.u)];
+  effortHist.push(effort);if(effortHist.length>RMSE_N)effortHist.shift();
+  if(sample%5===0&&errHist.length===RMSE_N){traceHist.push({t,e:metrics(),u:effortMetrics()});if(traceHist.length>GRAPH_SECONDS*10+1)traceHist.shift();}
+  return errors;
+ }
+ function metrics(){const n=errHist.length;if(!n)return [0,0];return [0,1].map(j=>Math.sqrt(errHist.reduce((s,e)=>s+e[j]*e[j],0)/n));}
+ function effortMetrics(){const n=effortHist.length;if(!n)return [0,0];return [0,1].map(j=>Math.sqrt(effortHist.reduce((s,u)=>s+u[j]*u[j],0)/n));}
+ return {step,metrics,effortMetrics,nominal,ea,traceHist,get time(){return t;},get distance(){return distance;},get speed(){return speed;},get ref(){return currentRef;},get awareness(){return aSmooth;},get disturbance(){return bSmooth;}};
+}
+</script>
+<script id="interface">
+"use strict";
+const scene=document.getElementById("scene"),ctx=scene.getContext("2d"),trace=document.getElementById("trace"),tc=trace.getContext("2d"),effortCanvas=document.getElementById("effort"),ec=effortCanvas.getContext("2d");
+const aInput=document.getElementById("aw"),bInput=document.getElementById("dist"),sInput=document.getElementById("speed");
+const nomCol="#cc661a",eaCol="#00ff1a",nomGraph="#cc661a",eaGraph="#00ff1a";
+let alpha=+aInput.value,beta=+bInput.value,speedCommand=+sInput.value;
+function syncControls(){
+ alpha=+aInput.value;beta=+bInput.value;speedCommand=+sInput.value;
+ document.getElementById("aw-value").textContent=alpha.toFixed(2);
+ document.getElementById("dist-value").textContent=Math.round(100*beta)+"%";
+ document.getElementById("speed-value").textContent=speedCommand.toFixed(1)+" m/s";
+ aInput.style.setProperty("--progress",100*alpha+"%");
+ bInput.style.setProperty("--progress",100*beta/MAX_DISTURBANCE+"%");
+ sInput.style.setProperty("--progress",100*(speedCommand-SPEED_MIN)/(SPEED_MAX-SPEED_MIN)+"%");
+}
+aInput.addEventListener("input",syncControls);bInput.addEventListener("input",syncControls);sInput.addEventListener("input",syncControls);syncControls();
+const sim=createSimulation();
+for(let i=0;i<Math.ceil(PERIOD/DT);i++)sim.step(alpha,beta,speedCommand); // one warm-up lap, only once
+const route=Array.from({length:360},(_,i)=>pathGeometry(2*Math.PI*i/360).p);route.push(route[0]);
+const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function fitCanvas(can,c){const r=can.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);const w=Math.round(r.width*d),h=Math.round(r.height*d);if(can.width!==w||can.height!==h){can.width=w;can.height=h;}c.setTransform(d,0,0,d,0,0);return {w:r.width,h:r.height};}
+function stroke(c,points,color,width,dash=[]){if(points.length<2)return;c.beginPath();c.moveTo(points[0][0],points[0][1]);for(let i=1;i<points.length;i++)c.lineTo(points[i][0],points[i][1]);c.strokeStyle=color;c.lineWidth=width;c.setLineDash(dash);c.lineJoin="round";c.lineCap="round";c.stroke();c.setLineDash([]);}
+function polygon(c,pts,fill,edge){c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.fillStyle=fill;c.fill();if(edge){c.strokeStyle=edge;c.lineWidth=1;c.stroke();}}
+let cameraFit=null;
+function render(){
+ const {w,h}=fitCanvas(scene,ctx);if(w<5||h<5)return;
+ ctx.clearRect(0,0,w,h);
+ const bg=ctx.createRadialGradient(w*.50,h*.44,10,w*.50,h*.44,Math.max(w,h)*.70);bg.addColorStop(0,"#ffffff");bg.addColorStop(.65,"#eef4f7");bg.addColorStop(1,"#e1ebef");ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+ // Orthographic moving camera: one complete, continuous orbit every 120 s.
+ // Keep the horizon upright and honor the reduced-motion preference.
+ const angle=-.67+(reduced?0:Math.max(0,sim.time)*2*Math.PI/120);
+ const ca=Math.cos(angle),sa=Math.sin(angle),elev=.41;
+ const boundsPoints=[...route, ...route.map(p=>[p[0],p[1],0]),sim.nominal.p,sim.ea.p,...sim.nominal.trail,...sim.ea.trail];
+ const bound= boundsPoints.reduce((a,p)=>{const xx=ca*p[0]-sa*p[1], yy=Math.sin(elev)*(sa*p[0]+ca*p[1])-Math.cos(elev)*(p[2]-2.2*SCALE);return [Math.min(a[0],xx),Math.max(a[1],xx),Math.min(a[2],yy),Math.max(a[3],yy)];},[Infinity,-Infinity,Infinity,-Infinity]);
+ const desiredScale=Math.min((w-60)/Math.max(13.5*SCALE,bound[1]-bound[0]+2*SCALE),(h-88)/Math.max(5.5*SCALE,bound[3]-bound[2]+1.0*SCALE));
+ const desiredX=(bound[0]+bound[1])/2,desiredY=(bound[2]+bound[3])/2;
+ if(!cameraFit||cameraFit.w!==w||cameraFit.h!==h)cameraFit={w,h,scale:desiredScale,x:desiredX,y:desiredY};
+ else{const k=.12;cameraFit.scale+=(desiredScale-cameraFit.scale)*k;cameraFit.x+=(desiredX-cameraFit.x)*k;cameraFit.y+=(desiredY-cameraFit.y)*k;}
+ const scale=cameraFit.scale,cx=w*.50-scale*cameraFit.x,cy=h*.50-scale*cameraFit.y;
+ function project(p){const x=ca*p[0]-sa*p[1],y=sa*p[0]+ca*p[1];return [cx+scale*x,cy+scale*(Math.sin(elev)*y-Math.cos(elev)*(p[2]-2.2*SCALE)),y*Math.cos(elev)+p[2]*Math.sin(elev)];}
+ function worldLine(points,color,width,dash=[]){stroke(ctx,points.map(project),color,width,dash);}
+ const grid=p=>mul(p,SCALE);
+ // Ground plane, scaled grid, trajectory shadow.
+ polygon(ctx,[[-7,-4.5,0],[7,-4.5,0],[7,4.5,0],[-7,4.5,0]].map(grid).map(project),"rgba(217,230,235,.47)","#b6c8cf");
+ for(let i=-7;i<=7;i++)worldLine([[i,-4.5,0],[i,4.5,0]].map(grid),"rgba(96,135,150,.25)",.65);
+ for(let i=-4;i<=4;i++)worldLine([[-7,i,0],[7,i,0]].map(grid),"rgba(96,135,150,.25)",.65);
+ worldLine(route.map(p=>[p[0],p[1],0]),"#93a8b170",1.3,[4,5]);
+ // Axis triad in ground corner.
+ const origin=grid([-6.7,-4,0]);
+ for(const [v,label,col] of [[[1.15,0,0],"x","#637c89"],[[0,1.15,0],"y","#637c89"],[[0,0,1.15],"z","#637c89"]]){
+  const end=add(origin,grid(v)),p=project(end);worldLine([origin,end],col,1.5);ctx.fillStyle=col;ctx.font="11px system-ui";ctx.fillText(label,p[0]+4,p[1]+3);
+ }
+ // Reference path dashed and highlighted with a moving white marker.
+ worldLine(route,"#697c86c9",1.8,[5,6]);
+ const target=sim.ref.p,pr=project(target);
+ ctx.beginPath();ctx.arc(pr[0],pr[1],3.2,0,Math.PI*2);ctx.fillStyle="#4a6572";ctx.fill();
+ // Actual path history, older points dimmer. Draw segments in age bands.
+ for(const [v,color] of [[sim.nominal,nomCol],[sim.ea,eaCol]]){
+  const n=v.trail.length;
+  for(let k=0;k<8;k++){const a=Math.max(0,Math.floor(k*n/8)-1),b=Math.floor((k+1)*n/8);ctx.globalAlpha=.25+.74*(k+1)/8;const seg=v.trail.slice(a,b);if(color===eaCol)worldLine(seg,"#23853e",3.9);worldLine(seg,color,2.4);}
+  ctx.globalAlpha=1;
+  worldLine([v.p,[v.p[0],v.p[1],0]],color+"55",1,[3,5]);
+  worldLine([target,v.p],color+"b0",1.65,[3,3]);
+  const sh=project([v.p[0],v.p[1],.015]);ctx.beginPath();ctx.ellipse(sh[0],sh[1],scale*SCALE*.37,scale*SCALE*.13,0,0,Math.PI*2);ctx.fillStyle="#6a82962d";ctx.fill();
+ }
+ function drawDrone(v,color,label){
+  const p=project(v.p),s=clamp(scale*SCALE/44,.66,1.5),yaw=v.yaw;
+  const forward=[Math.cos(yaw),Math.sin(yaw),0],right=[-Math.sin(yaw),Math.cos(yaw),0];
+  const pitch=clamp(dot(v.motor,forward)/9.81,-.55,.55),roll=clamp(dot(v.motor,right)/9.81,-.55,.55);
+  const local=(x,y,z=0)=>add(v.p,mul(add(mul(forward,x),add(mul(right,y),[0,0,z-pitch*x-roll*y])),SCALE));
+  const arms=[],radius=.19;
+  // Four propeller assemblies, projected with pitch/roll indicative of commanded acceleration.
+  for(const x of [-.32,.32])for(const y of [-.32,.32]){const q=local(x,y,.035);arms.push({x,y,q,depth:project(q)[2]});}
+  arms.sort((a,b)=>a.depth-b.depth);
+  ctx.save();ctx.shadowColor="#52687d35";ctx.shadowBlur=4;
+  for(const a of arms){worldLine([local(0,0,0),a.q],"#53636d",5.5*s);worldLine([local(0,0,0),a.q],color,2.7*s);}
+  // Panel body with directional nose.
+  polygon(ctx,[[.28,0],[-.17,.155],[-.25,0],[-.17,-.155]].map(([x,y])=>project(local(x,y,.065))),color,"#465b66");
+  const cap=project(local(.08,0,.085));ctx.beginPath();ctx.arc(cap[0],cap[1],2.2*s,0,2*Math.PI);ctx.fillStyle="#ffffff";ctx.fill();
+  for(const a of arms){
+   const ring=Array.from({length:29},(_,i)=>{const k=i/28*2*Math.PI;return local(a.x+radius*Math.cos(k),a.y+radius*Math.sin(k),.075);});
+   ctx.globalAlpha=.17;polygon(ctx,ring.map(project),color);ctx.globalAlpha=1;worldLine(ring,color,1.45*s);
+   const theta=sim.time*28+(a.x+a.y)*6;
+   worldLine([local(a.x+.16*Math.cos(theta),a.y+.16*Math.sin(theta),.075),local(a.x-.16*Math.cos(theta),a.y-.16*Math.sin(theta),.075)],"#586c7680",1.1*s);
+   const hub=project(local(a.x,a.y,.075));ctx.beginPath();ctx.arc(hub[0],hub[1],2.5*s,0,2*Math.PI);ctx.fillStyle="#e9f1f4";ctx.fill();ctx.strokeStyle=color;ctx.lineWidth=1;ctx.stroke();
+  }
+  ctx.restore();
+  return {p,label,color};
+ }
+ const drones=[[sim.nominal,nomCol,"INDI"],[sim.ea,eaCol,"EA"]].sort((a,b)=>project(a[0].p)[2]-project(b[0].p)[2]);
+ const labels=drones.map(([v,c,l])=>drawDrone(v,c,l));
+ // Label both vehicles; when they overlap, separate labels to opposite sides.
+ for(const L of labels){
+  const other=labels.find(x=>x!==L),overlap=Math.hypot(L.p[0]-other.p[0],L.p[1]-other.p[1])<65;
+  const dir=L.label==="EA"?1:-1;const x=clamp(L.p[0]+(overlap?dir*37:0),26,w-26),y=clamp(L.p[1]-20-(overlap?6:0),58,h-47);
+  ctx.font="700 10px system-ui";const boxw=ctx.measureText(L.label).width+14;
+  ctx.fillStyle="#ffffffed";ctx.beginPath();ctx.roundRect(x-boxw/2,y-9,boxw,18,5);ctx.fill();ctx.strokeStyle=L.color+"bb";ctx.lineWidth=1;ctx.stroke();ctx.fillStyle=L.label==="EA"?"#177c36":L.color;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(L.label,x,y);ctx.textAlign="left";ctx.textBaseline="alphabetic";
+ }
+}
+function drawHistory(canvas,c,key,minMax,units){
+ const {w,h}=fitCanvas(canvas,c);if(w<5||h<5)return;
+ c.clearRect(0,0,w,h);
+ const data=sim.traceHist;const peak=Math.max(minMax,...data.flatMap(d=>d[key]));
+ const rawStep=peak/4,power=10**Math.floor(Math.log10(Math.max(1e-8,rawStep)));
+ const div=[1,2,2.5,5,10].find(x=>x*power>=rawStep)||10,step=div*power,max=step*4;
+ const l=48,r=w-14,top=9,bot=h-24;
+ c.font="11px system-ui";c.fillStyle="#60717e";c.textAlign="right";
+ const decimals=Math.max(0,Math.min(3,-Math.floor(Math.log10(step))+(Math.abs(step/10**Math.floor(Math.log10(step))-2.5)<1e-8?1:0)));
+ for(let i=0;i<=4;i++){const y=bot-(bot-top)*i/4;stroke(c,[[l,y],[r,y]],"#e1e9ed",1);c.fillText((step*i).toFixed(decimals),l-8,y+4);}
+ c.textAlign="center";
+ for(let i=0;i<=4;i++){const x=l+(r-l)*i/4;stroke(c,[[x,top],[x,bot]],"#edf1f3",1);c.fillText(i===4?"Now":"−"+(GRAPH_SECONDS-i*GRAPH_SECONDS/4)+" s",x,h-5);}
+ if(data.length>1){
+  const end=data[data.length-1].t;
+  for(let j=0;j<2;j++){
+   const pts=data.filter(d=>end-d.t<=GRAPH_SECONDS+.001).map(d=>[l+(1-(end-d.t)/GRAPH_SECONDS)*(r-l),bot-d[key][j]/max*(bot-top)]);
+   if(j===1)stroke(c,pts,"#277d42",3.5);
+   stroke(c,pts,j===0?nomGraph:eaGraph,2.25);
+   if(pts.length){const p=pts.at(-1);c.beginPath();c.arc(p[0],p[1],3.1,0,2*Math.PI);c.fillStyle=j===0?nomGraph:eaGraph;c.fill();if(j===1){c.strokeStyle="#277d42";c.lineWidth=.8;c.stroke();}}
+  }
+ }
+}
+function updateMetrics(){
+ const t=Math.max(0,sim.time),min=Math.floor(t/60),sec=Math.floor(t%60);
+ document.getElementById("time").textContent="Lap "+(Math.max(1,Math.floor(sim.distance/LAP_LENGTH+1e-6)+1))+" · "+String(min).padStart(2,"0")+":"+String(sec).padStart(2,"0");
+ document.getElementById("actual-speed").textContent=sim.speed.toFixed(1)+" m/s";
+ drawHistory(trace,tc,"e",.2,"m");
+ drawHistory(effortCanvas,ec,"u",2,"m/s²");
+}
+let last=null,acc=0,lastMetrics=-1;
+function frame(now){
+ if(last===null)last=now;
+ // Bound catch-up after background throttling. Simulation time stops in inactive tabs.
+ acc+=Math.min(.10,Math.max(0,(now-last)/1000));last=now;
+ while(acc>=DT){sim.step(alpha,beta,speedCommand);acc-=DT;}
+ render();
+ if(now-lastMetrics>160){updateMetrics();lastMetrics=now;}
+ requestAnimationFrame(frame);
+}
+document.addEventListener("visibilitychange",()=>{last=null;acc=0;});
+render();updateMetrics();requestAnimationFrame(frame);
+</script>
+</body>
+</html>
