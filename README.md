@@ -12,9 +12,10 @@ Our proposed Estimation-Aware framework abandons the "blind" CE assumption. By a
     <img src="data/Quad_Chase_2.gif" width="825" alt="Quadrotor Chase Simulation" />
   </a>
   <br>
-  <em>Click to launch the interactive HTML simulator</em>
+  <strong>▶️ Click the animation to launch the live interactive simulator</strong>
+  <br>
 </p>
----
+
 
 ### Intuition: Why Pure Prediction Fails
 
