@@ -8,15 +8,15 @@ Traditional control architectures rely heavily on the **Certainty Equivalence (C
 Our proposed Estimation-Aware framework abandons the "blind" CE assumption. By actively embedding estimation quality (uncertainty) directly into the feedback law, we structurally decouple and isolate estimation-induced feedback loops. Compared to the nominal baseline (brown), the EA framework (green) successfully mitigates severe cross-coupling and prevents catastrophic divergence under unmodeled disturbances.
 
 <p align="center">
+  <strong>▶️ Click the animation to launch the simulator</strong>
   <a href="https://ansfl.github.io/Estimation-Aware-Control/code/index.html">
     <img src="data/Quad_Chase_2.gif" width="825" alt="Quadrotor Chase Simulation" />
   </a>
   <br>
-  <strong>▶️ Click the animation to launch the live interactive simulator</strong>
   <br>
 </p>
 
-
+---
 ### Intuition: Why Pure Prediction Fails
 
 To understand why estimation-aware control is necessary, imagine a simple pendulum. We can fully describe its state using just two variables: **angular position** ($\theta$) and **angular rate** ($\dot{\theta}$). 
