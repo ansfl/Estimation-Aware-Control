@@ -160,7 +160,7 @@ File | Purpose
 Be sure to explore our interactive simulator, where you can adjust the estimation-awareness level to blend nominal INDI with full EA feedback (at zero, both vehicles share the same controller).
 
 <p align="center">
-  <strong>▶️ Click the Figure</strong>
   <a href="https://ansfl.github.io/Estimation-Aware-Control/code/index.html">
   <img src="data/EA_Race.png" width="700" class='center' />
+  <strong>▶️ Click the Figure</strong>
 </p>
