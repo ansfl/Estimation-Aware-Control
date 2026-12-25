@@ -159,5 +159,5 @@ File | Purpose
 Adjust estimation awareness to blend nominal INDI with full EA feedback (at zero, both vehicles use the same controller). Increase disturbance intensity to observe drift and recovery, or reference velocity to challenge tracking through faster maneuvers and aerodynamic effects.
 
 <p align="center">
-  <img src="data/EA_Race" width="700" class='center' alt="Marginally Stable Heavily Tuned Feedback Control" />
+  <img src="data/EA_Race.png" width="700" class='center' alt="Explore variation in hyper-parameters on flight performances" />
 </p>
