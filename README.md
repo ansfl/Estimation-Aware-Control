@@ -161,6 +161,8 @@ Be sure to explore our interactive simulator, where you can adjust the estimatio
 
 <p align="center">
   <a href="https://ansfl.github.io/Estimation-Aware-Control/code/index.html">
-  <img src="data/EA_Race.png" width="700" class='center' />
+    <img src="data/EA_Race.png" width="700" class="center" alt="Estimation-Aware Race" />
+  </a>
+  <br>
   <strong>▶️ Click the Figure</strong>
 </p>
