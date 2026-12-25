@@ -156,10 +156,11 @@ File | Purpose
 
 ---
 
-## Simulator
-Adjust estimation awareness to blend nominal INDI with full EA feedback (at zero, both vehicles use the same controller). Increase disturbance intensity to observe drift and recovery, or reference velocity to challenge tracking through faster maneuvers and aerodynamic effects.
+## Estimation-Aware Simulator
+Be sure to explore our interactive simulator, where you can adjust the estimation-awareness level to blend nominal INDI with full EA feedback (at zero, both vehicles share the same controller).
 
 <p align="center">
+  <strong>▶️ Click the Figure</strong>
   <a href="https://ansfl.github.io/Estimation-Aware-Control/code/index.html">
-  <img src="data/EA_Race.png" width="700" class='center' alt="Explore variation in hyper-parameters on flight performances" />
+  <img src="data/EA_Race.png" width="700" class='center' />
 </p>
