@@ -9,7 +9,7 @@ Our proposed Estimation-Aware framework abandons the "blind" CE assumption. By a
 
 <p align="center">
   <strong>▶️ Click the animation to launch the simulator</strong>
-  <a href="https://ansfl.github.io/Estimation-Aware-Control/code/index.html">
+  <a href="https://daniboy370.github.io/simulator/index.html">
     <img src="data/Quad_Chase_2.gif" width="825" alt="Quadrotor Chase Simulation" />
   </a>
   <br>
