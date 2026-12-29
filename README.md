@@ -9,7 +9,7 @@ Our proposed Estimation-Aware framework abandons the "blind" CE assumption. By a
 
 <p align="center">
   <strong>▶️ Click the animation to launch the simulator</strong>
-  <a href="https://daniboy370.github.io/simulator/index.html">
+  <a href="https://ansfl.github.io/Estimation-Aware-Control/simulator/index.html">
     <img src="data/Quad_Chase_2.gif" width="825" alt="Quadrotor Chase Simulation" />
   </a>
   <br>
@@ -160,9 +160,29 @@ File | Purpose
 Be sure to explore our interactive simulator, where you can adjust the estimation-awareness level to blend nominal INDI with full EA feedback (at zero, both vehicles share the same controller).
 
 <p align="center">
-  <a href="https://daniboy370.github.io/simulator/index.html">
+  <a href="https://ansfl.github.io/Estimation-Aware-Control/simulator/index.html">
     <img src="data/EA_Race.png" width="700" class="center" alt="Estimation-Aware Race" />
   </a>
   <br>
   <strong>▶️ Click the Figure</strong>
 </p>
+
+## Citation
+
+If you find this repository useful in your research, please consider citing our preprints:
+```bibtex
+@misc{engelsman2026revisiting,
+  title  = {Revisiting Certainty Equivalence: The Structural Coupling Between Estimation and Control in Underactuated Nonlinear Systems},
+  author = {Daniel Engelsman and Itzik Klein},
+  year   = {2026},
+  eprint = {2607.07276},
+  url    = {https://arxiv.org/abs/2607.07276},
+}
+
+@misc{engelsman2026eacontrol,
+  title  = {Estimation-Aware Control on Quadrotor State Manifolds via Anisotropic Covariance Filtering},
+  author = {Daniel Engelsman and Itzik Klein},
+  year   = {2026},
+  eprint = {2611.15498},
+  url    = {https://arxiv.org/abs/2611.15498},
+}
